@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scale Readiness Checker</title>
+<meta name="description" content="Check if your app can grow from 5 to 5,000 users. Answer plain-words questions, score 4 scale checks, and get a DRAFT scale plan. Runs in your browser; nothing is sent anywhere.">
+<meta property="og:title" content="Scale Readiness Checker">
+<meta property="og:description" content="A plain-words scale check and DRAFT plan: indexing, caching, load testing, hosting.">
+<meta property="og:type" content="website">
+<meta name="robots" content="index,follow">
+<style>
+:root{--bg:#f6f3ec;--ink:#1b1a17;--mute:#6a665c;--line:#d9d3c4;--card:#fffdf8;--acc:#0f5b4a;--acc-ink:#fff;--fail:#a3281e;--ok:#0f5b4a;--nc:#8a6a12}
+@media (prefers-color-scheme:dark){:root{--bg:#14130f;--ink:#efeadc;--mute:#9b9585;--line:#34312a;--card:#1c1b16;--acc:#4fb79c;--acc-ink:#0c1a16;--fail:#ee7a6e;--ok:#4fb79c;--nc:#d9b24a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:-.01em;line-height:1.15;margin:0}
+a{color:var(--acc)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header{padding:48px 0 28px;border-bottom:1px solid var(--line)}
+header h1{font-size:clamp(2rem,5vw,3.2rem);max-width:15ch}
+header p{max-width:56ch;color:var(--mute);margin:16px 0 0}
+.badge{display:inline-block;font-size:.78rem;border:1px solid var(--line);padding:3px 10px;border-radius:99px;color:var(--mute);margin-top:16px}
+.layout{display:grid;grid-template-columns:200px 1fr;gap:40px;padding:32px 0 64px}
+nav{position:sticky;top:16px;align-self:start;font-size:.92rem}
+nav a{display:block;padding:6px 0;color:var(--mute);text-decoration:none;border-bottom:1px solid var(--line)}
+nav a:hover{color:var(--ink)}
+section{margin-bottom:44px}
+section>h2{font-size:1.6rem;margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px;margin-bottom:16px}
+.card h3{font-size:1.15rem;margin-bottom:4px}
+label{display:block;font-size:.88rem;font-weight:600;margin:14px 0 4px}
+.hint{font-weight:400;color:var(--mute)}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:6px;padding:11px 20px;border:1px solid var(--acc);background:var(--acc);color:var(--acc-ink)}
+button.ghost{background:transparent;color:var(--acc)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.warn{font-size:.85rem;color:var(--nc);margin-top:6px;min-height:1.2em}
+#plan{display:none}
+.stamp{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fail)}
+.verdict{font-family:Georgia,serif;font-size:1.7rem;margin:6px 0 16px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0 20px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+.Pass{color:var(--ok);font-weight:700}.Fail{color:var(--fail);font-weight:700}.NC{color:var(--nc);font-weight:700}
+#plan h3{margin:22px 0 8px;font-size:1.1rem}
+#plan ul,#plan ol{margin:0 0 8px;padding-left:20px}
+#plan li{margin-bottom:6px}
+footer{border-top:1px solid var(--line);padding:24px 0 48px;color:var(--mute);font-size:.88rem}
+footer h2{font-size:1.1rem;color:var(--ink);margin-bottom:6px}
+details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600}
+@media (max-width:760px){.layout{grid-template-columns:1fr}nav{position:static;display:flex;gap:16px;flex-wrap:wrap}nav a{border:0}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Can your app grow from 5 users to 5,000?</h1>
+<p>Answer a few questions, score 4 scale checks with evidence, and get a scale plan in plain words. Everything stays in your browser.</p>
+<span class="badge">Free check &middot; the plan is always DRAFT, NOT LIVE</span>
+</div></header>
+
+<div class="wrap layout">
+<nav aria-label="Sections"><a href="#s1">1. About your app</a><a href="#s2">2. The 4 checks</a><a href="#s3">3. Notes</a><a href="#plan">4. Your plan</a><a href="#faq">FAQ</a><a href="#privacy">Privacy</a></nav>
+<main>
+<form id="f" onsubmit="return false">
+
+<section id="s1"><h2>1. About your app</h2><p class="sub">If you do not know an answer, leave it empty. It will show as Not confirmed. Nothing is invented.</p>
+<div class="card">
+<label for="q1">What does your app do, in plain words?</label><textarea id="q1"></textarea>
+<div class="row"><div><label for="name">App name</label><input id="name"></div>
+<div><label for="q10">Who will do the fixes?</label><select id="q10"><option value="">Not confirmed</option><option>An AI builder</option><option>A human developer</option><option>Me, with help</option></select></div></div>
+<div class="row"><div><label for="users">Users today <span class="hint">(number)</span></label><input id="users" inputmode="numeric"></div>
+<div><label for="target">Target users <span class="hint">(number)</span></label><input id="target" inputmode="numeric"></div></div>
+<div class="row"><div><label for="real">Are today's numbers real or a target only?</label><select id="real"><option value="">Not confirmed</option><option>Real numbers</option><option>Target only</option></select></div>
+<div><label for="when">Target date</label><input id="when"></div></div>
+<label for="q4">What does a user do most often, in order?</label><textarea id="q4"></textarea>
+<div class="row"><div><label for="q5">Where is your data stored?</label><input id="q5" placeholder="e.g. Supabase, Firebase"></div>
+<div><label for="q6">Where is your app hosted?</label><input id="q6" placeholder="e.g. Netlify, Vercel"></div></div>
+<label for="q7">What is slow now, and when?</label><textarea id="q7"></textarea>
+<label for="q8">What must NOT break, even when many users join?</label><textarea id="q8"></textarea>
+</div></section>
+
+<section id="s2"><h2>2. The 4 checks</h2><p class="sub">Pick a result for each check and write the evidence: the file, table, query, setting, or your own answer. <b>A Pass with no evidence is changed to Not confirmed.</b></p>
+
+<div class="card" data-check="1"><h3>1. Database indexing</h3><p class="sub">Like a book index, so the database finds rows fast.</p>
+<label>Result</label><select class="res"><option>Not confirmed</option><option>Pass</option><option>Fail</option></select>
+<label>Top 5 queries, one per line <span class="hint">(say if each has an index)</span></label><textarea class="a"></textarea>
+<label>Evidence</label><textarea class="ev"></textarea>
+<label>Draft index list <span class="hint">(one per line: table, column, why)</span></label><textarea class="fix"></textarea></div>
+
+<div class="card" data-check="2"><h3>2. Caching</h3><p class="sub">So often-used data is not fetched every time.</p>
+<label>Result</label><select class="res"><option>Not confirmed</option><option>Pass</option><option>Fail</option></select>
+<label>What is cached now</label><textarea class="a"></textarea>
+<label>Evidence</label><textarea class="ev"></textarea>
+<label>Draft caching plan <span class="hint">(one per line: cache key, what it holds, how long, when it clears)</span></label><textarea class="fix"></textarea></div>
+
+<div class="card" data-check="3"><h3>3. Load testing</h3><p class="sub">Many fake users, to find where it breaks first.</p>
+<label>Result</label><select class="res"><option>Not confirmed</option><option>Pass</option><option>Fail</option></select>
+<label>User levels tested and result for each</label><textarea class="a"></textarea>
+<label>Evidence</label><textarea class="ev"></textarea>
+<label>Draft load test levels <span class="hint">(leave empty to get Suggested levels from your target)</span></label><textarea class="fix"></textarea></div>
+
+<div class="card" data-check="4"><h3>4. Hosting that can grow</h3><p class="sub">Can it grow without a full rebuild?</p>
+<label>Result</label><select class="res"><option>Not confirmed</option><option>Pass</option><option>Fail</option></select>
+<label>Does it scale on its own, or need manual work?</label><textarea class="a"></textarea>
+<label>Evidence</label><textarea class="ev"></textarea>
+<label>Draft hosting plan <span class="hint">(what to change, what stays the same)</span></label><textarea class="fix"></textarea>
+<label class="hint" style="margin-top:14px"><input type="checkbox" id="blocker" style="width:auto"> A blocker was found (a traffic spike would stop the app)</label></div>
+</section>
+
+<section id="s3"><h2>3. Notes <span class="hint" style="font-size:1rem">(optional, not part of the score)</span></h2>
+<div class="card">
+<div class="row"><div><label for="n1">Slowest page and why</label><textarea id="n1"></textarea></div>
+<div><label for="n2">Heavy work for the background</label><textarea id="n2"></textarea></div></div>
+<div class="row"><div><label for="n3">What costs more as users grow</label><textarea id="n3"></textarea></div>
+<div><label for="n4">Used on a phone? Worse there?</label><textarea id="n4"></textarea></div></div>
+</div>
+<div class="actions"><button id="go" type="button">Build my scale plan</button><button class="ghost" id="reset" type="button">Clear everything</button></div>
+<div class="warn" id="warn" role="status"></div>
+</section>
+</form>
+
+<section id="plan" aria-live="polite"></section>
+
+<section id="faq"><h2>FAQ</h2>
+<details><summary>Does this look at my code or database?</summary><p>No. It scores what you tell it. You bring the evidence; it keeps the score honest and writes the plan.</p></details>
+<details><summary>Can the result say my app handles 5,000 users?</summary><p>No. Only a load test can prove a number, and this tool never runs one.</p></details>
+<details><summary>Why is "Ready to grow" so hard to get?</summary><p>It needs all 4 checks to be Pass with evidence. Anything unconfirmed keeps the verdict at Needs fixes first.</p></details>
+<details><summary>Will it change my app?</summary><p>No. Every fix is a DRAFT for owner approval.</p></details>
+</section>
+
+<section id="privacy"><h2>Privacy</h2><p class="sub">This page has no server and no analytics. What you type is processed in your browser and is not sent anywhere. It is not saved either: closing the tab clears it. No cookies are set. Learn more about the skill behind it in the <a href="README.md">README</a>.</p></section>
+</main></div>
+<footer><div class="wrap">A scale plan is not a promise of growth, users, or money. MIT licensed.</div></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NC='Not confirmed', v=id=>$(id).value.trim();
+const num=s=>{const n=parseInt(String(s).replace(/[^\d]/g,''),10);return isNaN(n)?null:n};
+const fmt=n=>n===null?NC:n.toLocaleString('en-US');
+const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+const NAMES=['Database indexing','Caching','Load testing','Hosting that can grow'];
+
+function read(){
+  const warns=[];
+  const checks=[...document.querySelectorAll('[data-check]')].map((c,i)=>{
+    let res=c.querySelector('.res').value, ev=c.querySelector('.ev').value.trim();
+    if(res==='Pass'&&!ev){res=NC;warns.push(`Check ${i+1} (${NAMES[i]}): Pass needs evidence, so it is shown as Not confirmed.`)}
+    return{name:NAMES[i],res,ev:ev||'None given',a:c.querySelector('.a').value.trim(),fix:lines(c.querySelector('.fix').value)};
+  });
+  return{checks,warns};
+}
+function suggestedLevels(t){
+  if(!t) return [];
+  const set=[...new Set([Math.max(1,Math.round(t/100)),Math.max(1,Math.round(t/10)),t])];
+  return set.map(n=>`${fmt(n)} users at once. Suggested, not confirmed.`);
+}
+function build(){
+  const {checks,warns}=read();
+  const users=num(v('users')),target=num(v('target')),blocker=$('blocker').checked;
+  const fails=checks.some(c=>c.res==='Fail'),allPass=checks.every(c=>c.res==='Pass');
+  const verdict=blocker?'Not ready to grow':(allPass?'Ready to grow':'Needs fixes first');
+  const app=v('name')||'Your app';
+  const draft=(c,i)=>{
+    if(i===2&&!c.fix.length) return suggestedLevels(target);
+    return c.fix;
+  };
+  const fixes=checks.map((c,i)=>({title:['Index list','Caching plan','Load test plan','Hosting plan'][i],items:draft(c,i),res:c.res}));
+  const first=[];
+  checks.forEach((c,i)=>{if(c.res==='Fail')first.push(`${c.name}: Fail. Evidence: ${c.ev}`)});
+  if(blocker) first.unshift('Hosting blocker: a traffic spike would stop the app (reported by owner).');
+  const ownerSteps=[];
+  if(target===null||v('real')!=='Real numbers') ownerSteps.push('Confirm the target user number.');
+  if(fixes[0].items.length) ownerSteps.push('Approve the index list before any index is made.');
+  if(fixes[1].items.length) ownerSteps.push('Approve the caching plan before caching is set up.');
+  ownerSteps.push('Choose a time for the load test, not on live users.');
+  const notes=[['Slow pages','n1'],['Heavy work','n2'],['Cost as users grow','n3'],['Mobile','n4']].filter(([,id])=>v(id)).map(([l,id])=>`${l}: ${v(id)}`);
+  const notChecked=[];
+  checks.forEach(c=>{if(c.res===NC) notChecked.push(`${c.name}: not confirmed. No evidence or result was given.`)});
+  notChecked.push('No load test was run by this tool. No number of users is proven.');
+  const missing=[
+    ['Top 5 queries listed?',checks[0].a?lines(checks[0].a).length>=5?'Complete':'Missing':'Missing'],
+    ['Index list made for the gaps?',fixes[0].items.length?'Complete':'Missing'],
+    ['Caching plan made, with keys and expiry?',fixes[1].items.length?'Complete':'Missing'],
+    ['Load test plan made, with user levels?',fixes[2].items.length?'Complete':'Missing'],
+    ['Hosting plan made?',fixes[3].items.length?'Complete':'Missing'],
+    ['Target user number confirmed by the owner?',target!==null&&v('real')==='Real numbers'?'Complete':NC]
+  ];
+  return{app,users,target,verdict,checks,fixes,first,ownerSteps,notes,notChecked,missing,warns,main:v('q1')};
+}
+const cls=r=>r==='Pass'?'Pass':r==='Fail'?'Fail':'NC';
+function html(p){
+  const li=a=>a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p>None.</p>';
+  return `<div class="card"><div class="stamp">DRAFT, NOT LIVE &middot; Owner approval needed</div>
+<h2>Scale plan: ${esc(p.app)}</h2>
+<p class="sub">Users today: ${fmt(p.users)} &nbsp;|&nbsp; Target users: ${fmt(p.target)} &nbsp;|&nbsp; Main use: ${esc(p.main||NC)}</p>
+<div class="verdict">Verdict: ${p.verdict}</div>
+<table><tr><th>#</th><th>Check</th><th>Result</th><th>Evidence</th></tr>
+${p.checks.map((c,i)=>`<tr><td>${i+1}</td><td>${c.name}</td><td class="${cls(c.res)}">${c.res}</td><td>${esc(c.ev)}</td></tr>`).join('')}</table>
+<h3>Draft fixes, in priority order <span class="hint">(each is DRAFT, NOT LIVE, Owner approval needed)</span></h3>
+<ol>${p.fixes.map(f=>`<li><b>${f.title}</b>${f.items.length?li(f.items):'<p>No draft yet.</p>'}</li>`).join('')}</ol>
+<h3>What will break first</h3>${li(p.first.length?p.first:['Not confirmed. No failed check was reported, and no load test proves the breaking point.'])}
+<h3>Owner steps, needs the client</h3>${li(p.ownerSteps)}
+<h3>Notes</h3>${li(p.notes)}
+<h3>What was not checked, and why</h3>${li(p.notChecked)}
+<h3>Missing checks</h3>
+<table>${p.missing.map(m=>`<tr><td>${m[0]}</td><td class="${m[1]==='Complete'?'Pass':m[1]==='Missing'?'Fail':'NC'}">${m[1]}</td></tr>`).join('')}</table>
+<div class="actions"><button id="copy" type="button">Copy plan as text</button><button class="ghost" onclick="window.print()" type="button">Print / save as PDF</button></div></div>`;
+}
+function text(p){
+  const L=a=>a.length?a.map(x=>'- '+x).join('\n'):'- None.';
+  return `SCALE PLAN: ${p.app}
+DRAFT, NOT LIVE. Owner approval needed.
+Users today: ${fmt(p.users)} | Target users: ${fmt(p.target)} | Main use: ${p.main||NC}
+
+Verdict: ${p.verdict}
+
+Results
+${p.checks.map((c,i)=>`${i+1}. ${c.name}: ${c.res}. Evidence: ${c.ev}`).join('\n')}
+
+Draft fixes (DRAFT, NOT LIVE)
+${p.fixes.map((f,i)=>`${i+1}. ${f.title}\n${L(f.items)}`).join('\n')}
+
+What will break first
+${L(p.first.length?p.first:['Not confirmed.'])}
+
+Owner steps
+${L(p.ownerSteps)}
+
+Notes
+${L(p.notes)}
+
+Not checked
+${L(p.notChecked)}
+
+Missing checks
+${p.missing.map(m=>`- ${m[0]} ${m[1]}`).join('\n')}
+
+A scale plan is not a promise of growth, users, or money.`;
+}
+$('go').onclick=()=>{
+  const p=build(); const el=$('plan');
+  el.innerHTML=html(p); el.style.display='block';
+  $('warn').textContent=p.warns.join(' ');
+  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text(p));$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy failed: select the text manually'}};
+  el.scrollIntoView({behavior:'smooth'});
+};
+$('reset').onclick=()=>{if(confirm('Clear everything?')){$('f').reset();$('plan').style.display='none';$('warn').textContent=''}};
+</script>
+</body>
+</html>
