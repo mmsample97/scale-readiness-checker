@@ -1,0 +1,26 @@
+{
+  "author": {
+    "name": "Mustafa Morkas"
+  },
+  "description": "Checks whether an app is ready to grow from a few users to many, in plain words, with a database index list, caching plan, load test plan, and hosting plan for owner review. Read-only; nothing is changed or deployed.",
+  "displayName": "Scale Readiness Checker",
+  "documentationUrl": "https://github.com/mmsample97/scale-readiness-checker",
+  "homepage": "https://github.com/mmsample97/scale-readiness-checker",
+  "keywords": [
+    "scale",
+    "scalability",
+    "load-testing",
+    "caching",
+    "database",
+    "hosting",
+    "app-audit",
+    "readiness"
+  ],
+  "license": "MIT",
+  "name": "m97-scale-readiness-checker",
+  "repository": "https://github.com/mmsample97/scale-readiness-checker",
+  "version": "1.0.0",
+  "privacyPolicyUrl": "https://github.com/mmsample97/scale-readiness-checker#data-handling",
+  "supportUrl": "https://github.com/mmsample97/scale-readiness-checker/issues",
+  "termsOfServiceUrl": "https://github.com/mmsample97/scale-readiness-checker/blob/main/LICENSE"
+}
